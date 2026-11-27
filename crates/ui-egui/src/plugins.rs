@@ -129,7 +129,7 @@ impl PluginsTab {
             self.model = Some(model);
             self.apps = apps;
         }
-        let Some(model) = self.model.as_mut() else { return None };
+        let model = self.model.as_mut()?;
         while let Ok((generation, outcome)) = self.done.try_recv() {
             if generation == self.generation {
                 effects.extend(model.apply(Action::Finished(outcome)));
