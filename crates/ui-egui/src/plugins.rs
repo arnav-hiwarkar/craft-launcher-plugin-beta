@@ -19,13 +19,15 @@ pub(crate) fn plugins_backend(apps: &[AppInfo]) -> Box<dyn Backend + Send> {
         Ok(store) => Box::new(store),
         Err(e) => {
             log::warn!("plugin store: {e}");
-            Box::new(NoStore)
+            Box::new(NoStore { reason: fmt(tl!("The plugin store could not be opened: {reason}"), &[("reason", &e.to_string())]) })
         }
     }
 }
 
-/// A suite whose folder could not be opened: nothing installed and no catalogue to reach.
-struct NoStore;
+/// A suite whose folder could not be opened: nothing installed, and every call fails with the reason.
+struct NoStore {
+    reason: String,
+}
 
 impl Backend for NoStore {
     fn installed(&mut self) -> Vec<Plugin> {
@@ -33,40 +35,36 @@ impl Backend for NoStore {
     }
 
     fn catalogue(&mut self) -> Result<Vec<Card>, CatalogueError> {
-        Err(CatalogueError::Offline)
+        Err(CatalogueError::Failed(self.reason.clone()))
     }
 
     fn install(&mut self, _source: Source) -> Result<String, String> {
-        Err(unavailable())
+        Err(self.reason.clone())
     }
 
     fn uninstall(&mut self, _id: &str) -> Result<(), String> {
-        Err(unavailable())
+        Err(self.reason.clone())
     }
 
     fn enable(&mut self, _id: &str, _app: &str, _grants: &[String], _full_access: bool) -> Result<(), String> {
-        Err(unavailable())
+        Err(self.reason.clone())
     }
 
     fn disable(&mut self, _id: &str, _app: &str) -> Result<(), String> {
-        Err(unavailable())
+        Err(self.reason.clone())
     }
 
     fn update(&mut self, _id: &str) -> Result<(), String> {
-        Err(unavailable())
+        Err(self.reason.clone())
     }
 
     fn rollback(&mut self, _id: &str) -> Result<(), String> {
-        Err(unavailable())
+        Err(self.reason.clone())
     }
 
     fn text(&mut self, _id: &str, _kind: TextKind) -> Option<String> {
         None
     }
-}
-
-fn unavailable() -> String {
-    "The plugin store is not available".to_string()
 }
 
 /// The installed Craft apps, with the versions found, in the launcher's order.
@@ -106,7 +104,7 @@ pub(crate) struct PluginsTab {
 impl PluginsTab {
     pub(crate) fn new() -> PluginsTab {
         let (jobs, done) = channel();
-        PluginsTab { backend: Arc::new(Mutex::new(Box::new(NoStore))), model: None, apps: Vec::new(), jobs, done }
+        PluginsTab { backend: Arc::new(Mutex::new(Box::new(NoStore { reason: String::new() }))), model: None, apps: Vec::new(), jobs, done }
     }
 
     /// Draws the page for the apps that are installed now.
