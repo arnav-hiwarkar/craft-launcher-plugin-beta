@@ -13,12 +13,18 @@ use crate::theme::Tokens;
 
 type SharedBackend = Arc<Mutex<Box<dyn Backend + Send>>>;
 
-/// The backend the page works against. The one place to switch to the real suite store.
-pub(crate) fn plugins_backend() -> Box<dyn Backend + Send> {
-    Box::new(NoStore)
+/// The suite store for these apps, or an empty one when the suite folder can't be found.
+pub(crate) fn plugins_backend(apps: &[AppInfo]) -> Box<dyn Backend + Send> {
+    match craft_ext_manager::StoreBackend::open_default(apps.iter().map(|a| a.id.clone()).collect()) {
+        Ok(store) => Box::new(store),
+        Err(e) => {
+            log::warn!("plugin store: {e}");
+            Box::new(NoStore)
+        }
+    }
 }
 
-/// A suite without a store: nothing installed and no catalogue to reach.
+/// A suite whose folder could not be opened: nothing installed and no catalogue to reach.
 struct NoStore;
 
 impl Backend for NoStore {
@@ -100,14 +106,15 @@ pub(crate) struct PluginsTab {
 impl PluginsTab {
     pub(crate) fn new() -> PluginsTab {
         let (jobs, done) = channel();
-        PluginsTab { backend: Arc::new(Mutex::new(plugins_backend())), model: None, apps: Vec::new(), jobs, done }
+        PluginsTab { backend: Arc::new(Mutex::new(Box::new(NoStore))), model: None, apps: Vec::new(), jobs, done }
     }
 
     /// Draws the page for the apps that are installed now.
-    pub(crate) fn ui(&mut self, ui: &mut egui::Ui, apps: Vec<AppInfo>) -> Option<String> {
+    pub(crate) fn ui(&mut self, ui: &mut egui::Ui, apps: Vec<AppInfo>, host: &mut dyn crate::Host) -> Option<String> {
         let ctx = ui.ctx().clone();
         let mut effects = Vec::new();
         if self.model.is_none() || self.apps != apps {
+            self.backend = Arc::new(Mutex::new(plugins_backend(&apps)));
             let mut model = Model::new(Scope::Suite { apps: apps.clone() });
             effects.extend(model.apply(Action::Refresh));
             self.model = Some(model);
@@ -119,7 +126,7 @@ impl PluginsTab {
         }
         let words = |word: Word| word.english().to_string();
         effects.extend(ui::show(model, ui, &theme(&Tokens::get(&ctx)), &words));
-        let notice = self.carry_out(effects, &ctx);
+        let notice = self.carry_out(effects, &ctx, host);
         if self.model.as_ref().is_some_and(Model::busy) {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
         }
@@ -127,7 +134,14 @@ impl PluginsTab {
     }
 
     /// Starts the jobs and returns the message the launcher should toast, if any.
-    fn carry_out(&mut self, effects: Vec<Effect>, ctx: &egui::Context) -> Option<String> {
+    fn carry_out(&mut self, effects: Vec<Effect>, ctx: &egui::Context, host: &mut dyn crate::Host) -> Option<String> {
+        let mut effects = effects;
+        if effects.iter().any(|e| matches!(e, Effect::PickFile)) {
+            effects.retain(|e| !matches!(e, Effect::PickFile));
+            if let (Some(path), Some(model)) = (host.pick_file("craftplugin"), self.model.as_mut()) {
+                effects.extend(model.apply(Action::InstallFile(path.into())));
+            }
+        }
         let model = self.model.as_ref()?;
         let mut notice = None;
         for effect in effects {
@@ -143,7 +157,7 @@ impl PluginsTab {
                         .map_or_else(|| tl!("the app").to_string(), |a| a.name.clone());
                     notice = Some(fmt(tl!("Open {app} to change this plugin's settings"), &[("app", &app)]));
                 }
-                Effect::PickFile => notice = Some("Install from file is not available in the launcher yet".to_string()),
+                Effect::PickFile => {}
                 Effect::Notice(text) => notice = Some(text),
             }
         }

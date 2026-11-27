@@ -62,6 +62,10 @@ pub trait Host {
     fn pick_folder(&mut self, _initial: Option<&str>) -> Option<String> {
         None
     }
+    /// Asks for one file with this extension, such as a plugin package to install.
+    fn pick_file(&mut self, _extension: &str) -> Option<String> {
+        None
+    }
     /// The folder a new install of this format goes inside when the person hasn't chosen one, so
     /// the install-folder field can show that folder instead of only saying "System default".
     /// `arch` is the package's architecture when the release names one. `None` when this host
@@ -1091,7 +1095,7 @@ impl LauncherUi {
                 self.fonts.hidden();
                 egui::Frame::new().inner_margin(egui::Margin { left: 20, right: 20, top: 18, bottom: 0 }).show(ui, |ui| {
                     let apps = crate::plugins::suite_apps(&self.entries);
-                    if let Some(text) = self.plugins.ui(ui, apps) {
+                    if let Some(text) = self.plugins.ui(ui, apps, host) {
                         self.queue_toast(text, false);
                     }
                 });
