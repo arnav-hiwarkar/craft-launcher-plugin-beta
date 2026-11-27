@@ -732,8 +732,8 @@ impl Host for DesktopHost {
         dialog.pick_folder().and_then(|p| p.to_str().map(str::to_string))
     }
 
-    fn pick_file(&mut self, extension: &str) -> Option<String> {
-        rfd::FileDialog::new().add_filter(extension, &[extension]).pick_file().and_then(|p| p.to_str().map(str::to_string))
+    fn pick_file(&mut self, extension: &str) -> Option<std::path::PathBuf> {
+        rfd::FileDialog::new().add_filter(extension, &[extension]).pick_file()
     }
 
     fn default_install_folder(&mut self, kind: artcraft_launcher_core::PackageKind, arch: Option<artcraft_launcher_core::Arch>) -> Option<String> {
