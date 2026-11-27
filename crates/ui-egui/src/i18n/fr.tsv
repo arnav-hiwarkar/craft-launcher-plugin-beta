@@ -486,6 +486,10 @@ anicraft	Classic tweens with eight easing presets and custom ease curves, plus s
 	Sources	Sources
 	Apps	Applications
 	Fonts for every Craft app	Polices pour toutes les applications Craft
+	Plugins	Extensions
+	Plugins for every Craft app	Extensions pour toutes les apps Craft
+	Open {app} to change this plugin's settings	Ouvrez {app} pour modifier les réglages de cette extension
+	the app	l’app
 # The font preview settings in Settings' Fonts box.
 	Show font previews	Afficher les aperçus de polices
 	Font preview server	Serveur d'aperçus de polices

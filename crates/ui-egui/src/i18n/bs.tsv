@@ -462,6 +462,10 @@ artcraft	AI image and video creation	Kreiranje slika i videa pomoću AI
 	Sources	Izvori
 	Apps	Aplikacije
 	Fonts for every Craft app	Fontovi za sve Craft aplikacije
+	Plugins	Dodaci
+	Plugins for every Craft app	Dodaci za sve Craft aplikacije
+	Open {app} to change this plugin's settings	Otvorite {app} da promijenite postavke ovog dodatka
+	the app	aplikaciju
 # The font preview settings in Settings' Fonts box.
 	Show font previews	Prikaži preglede fontova
 	Font preview server	Server za preglede fontova

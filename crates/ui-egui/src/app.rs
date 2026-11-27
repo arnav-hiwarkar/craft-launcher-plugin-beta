@@ -62,6 +62,10 @@ pub trait Host {
     fn pick_folder(&mut self, _initial: Option<&str>) -> Option<String> {
         None
     }
+    /// Asks for one file with this extension, such as a plugin package to install.
+    fn pick_file(&mut self, _extension: &str) -> Option<String> {
+        None
+    }
     /// The folder a new install of this format goes inside when the person hasn't chosen one, so
     /// the install-folder field can show that folder instead of only saying "System default".
     /// `arch` is the package's architecture when the release names one. `None` when this host
@@ -85,6 +89,8 @@ pub enum Page {
     Apps,
     /// Craft Font Manager (desktop only).
     Fonts,
+    /// The shared plugin manager (desktop only).
+    Plugins,
 }
 
 pub(crate) struct Toast {
@@ -255,6 +261,8 @@ pub struct LauncherUi {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fonts: crate::fonts::FontsTab,
     #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) plugins: crate::plugins::PluginsTab,
+    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) framework: crate::framework::Framework,
     /// UI actions drawn in this pass, not sent yet.
     pending: Vec<UiAction>,
@@ -369,6 +377,8 @@ impl LauncherUi {
             page: Page::Apps,
             #[cfg(not(target_arch = "wasm32"))]
             fonts: crate::fonts::FontsTab::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            plugins: crate::plugins::PluginsTab::new(),
             #[cfg(not(target_arch = "wasm32"))]
             framework: crate::framework::Framework::new(),
             pending: Vec::new(),
@@ -1077,6 +1087,17 @@ impl LauncherUi {
                 egui::Frame::new().inner_margin(egui::Margin { left: 20, right: 20, top: 18, bottom: 0 }).show(ui, |ui| {
                     let language = drawable_lang(&self.settings.language, self.cjk_font).code();
                     self.fonts.ui(ui, &self.framework.host, &mut self.settings.fonts, language);
+                });
+                return;
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            if self.page == Page::Plugins {
+                self.fonts.hidden();
+                egui::Frame::new().inner_margin(egui::Margin { left: 20, right: 20, top: 18, bottom: 0 }).show(ui, |ui| {
+                    let apps = crate::plugins::suite_apps(&self.entries);
+                    if let Some(text) = self.plugins.ui(ui, apps, host) {
+                        self.queue_toast(text, false);
+                    }
                 });
                 return;
             }

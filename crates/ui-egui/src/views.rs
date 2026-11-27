@@ -1574,11 +1574,12 @@ enum PinDropAxis {
     Vertical,
 }
 
-/// The pages the toolbar's toggle offers, in order: the Craft App Suite, then Fonts (desktop only).
+/// The pages the toolbar's toggle offers, in order: the Craft App Suite, then Fonts and Plugins (desktop only).
 fn pages() -> Vec<(Page, widgets::Cell<'static>)> {
     let mut pages = vec![(Page::Apps, widgets::Cell { label: tl!("Apps"), tip: tl!("Craft App Suite"), count: None })];
     if cfg!(not(target_arch = "wasm32")) {
         pages.push((Page::Fonts, widgets::Cell { label: tl!("Fonts"), tip: tl!("Fonts for every Craft app"), count: None }));
+        pages.push((Page::Plugins, widgets::Cell { label: tl!("Plugins"), tip: tl!("Plugins for every Craft app"), count: None }));
     }
     pages
 }
