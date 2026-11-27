@@ -374,6 +374,7 @@ name = "artcraft-launcher-ui-egui"
 version = "0.20.4"
 dependencies = [
  "artcraft-launcher-core",
+ "craft-ext-manager",
  "craft-font-manager",
  "craft-font-store",
  "craft-host",
@@ -1247,6 +1248,14 @@ version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=de994d8ddfbd4cb78a1b05d690bd86e41c680ca4#de994d8ddfbd4cb78a1b05d690bd86e41c680ca4"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "craft-ext-manager"
+version = "0.1.0"
+source = "git+https://github.com/arnav-hiwarkar/craft-extensions-plugin-beta?branch=kit#c7cda8bb92d635100ea5f9fa67b840efeeb01119"
+dependencies = [
+ "egui",
 ]
 
 [[package]]

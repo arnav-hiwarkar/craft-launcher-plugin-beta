@@ -21,6 +21,8 @@ log = { workspace = true }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # The Fonts page: Craft Font Manager's panel, the font store and the installed fonts.
 craft-font-manager = { workspace = true }
+# The Plugins page: the shared plugin manager.
+craft-ext-manager = { workspace = true }
 # The runtime the panel runs on.
 craft-host = { workspace = true }
 craft-i18n = { workspace = true }
