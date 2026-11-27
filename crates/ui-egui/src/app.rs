@@ -63,7 +63,7 @@ pub trait Host {
         None
     }
     /// Asks for one file with this extension, such as a plugin package to install.
-    fn pick_file(&mut self, _extension: &str) -> Option<String> {
+    fn pick_file(&mut self, _extension: &str) -> Option<std::path::PathBuf> {
         None
     }
     /// The folder a new install of this format goes inside when the person hasn't chosen one, so

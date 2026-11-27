@@ -150,7 +150,7 @@ impl PluginsTab {
         if effects.iter().any(|e| matches!(e, Effect::PickFile)) {
             effects.retain(|e| !matches!(e, Effect::PickFile));
             if let (Some(path), Some(model)) = (host.pick_file("craftplugin"), self.model.as_mut()) {
-                effects.extend(model.apply(Action::InstallFile(path.into())));
+                effects.extend(model.apply(Action::InstallFile(path)));
             }
         }
         let model = self.model.as_ref()?;
